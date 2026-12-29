@@ -9,6 +9,10 @@ license.workspace = true
 name = "rusdi-risa-server"
 path = "src/main.rs"
 
+[[bin]]
+name = "rusdi-risa-migrate"
+path = "src/bin/migrate.rs"
+
 [dependencies]
 api.workspace = true
 application.workspace = true
@@ -20,9 +24,12 @@ infrastructure.workspace = true
 mimalloc.workspace = true
 reqwest.workspace = true
 secrecy.workspace = true
+serde_json.workspace = true
 sqlx.workspace = true
+time.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+uuid.workspace = true
 worker.workspace = true

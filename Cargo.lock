@@ -2201,11 +2201,14 @@ dependencies = [
  "mimalloc",
  "reqwest",
  "secrecy",
+ "serde_json",
  "sqlx",
+ "time",
  "tokio",
  "tokio-util",
  "tracing",
  "tracing-subscriber",
+ "uuid",
  "worker",
 ]
 
