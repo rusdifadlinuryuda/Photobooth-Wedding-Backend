@@ -8,7 +8,9 @@ use crate::value_objects::{AccessToken, SanitizedSvgPath, ShortCode};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CaptureMode {
+    #[serde(rename = "strip_2x6")]
     Strip2x6,
+    #[serde(rename = "postcard_4r")]
     Postcard4r,
     BoomerangGif,
     VideoGreeting,

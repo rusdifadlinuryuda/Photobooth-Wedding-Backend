@@ -20,10 +20,14 @@ repository = "https://github.com/rusdifadlinuryuda/Photobooth-Wedding-Backend"
 argon2 = { version = "0.5", features = ["std"] }
 askama = "0.16"
 async-trait = "0.1"
+axum = { version = "0.8", features = ["ws", "macros"] }
 dashmap = "6"
+futures-util = "0.3"
 garde = { version = "0.23", features = ["derive", "email", "url", "pattern"] }
+governor = "0.10"
 hex = "0.4"
 hmac = "0.12"
+http-body-util = "0.1"
 jsonwebtoken = "9.3"
 moka = { version = "0.12", features = ["future"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2", "charset"] }
@@ -38,9 +42,14 @@ time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
 regex = "1.11"
 secrecy = { version = "0.10", features = ["serde"] }
 tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
 tokio-util = "0.7"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["compression-br", "compression-gzip", "cors", "request-id", "sensitive-headers", "timeout", "trace"] }
+tower_governor = { version = "0.8", default-features = false, features = ["axum"] }
 tracing = "0.1"
-utoipa = { version = "6.0", features = ["uuid", "time"] }
+utoipa = { version = "6.0", features = ["axum_extras", "uuid", "time"] }
+utoipa-scalar = { version = "0.4", features = ["axum"] }
 wiremock = "0.6"
 
 # Internal workspace crates
