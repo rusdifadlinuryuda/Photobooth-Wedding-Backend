@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rusdi-risa-postgres
+    environment:
+      POSTGRES_DB: neondb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d neondb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rusdi-risa-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8080"
+      PUBLIC_BASE_URL: http://localhost:8080
+      ALLOWED_ORIGINS: http://localhost:5173
+      WEDDING_ACTIVE: "true"
+      RUN_MIGRATIONS: "true"
+      DATABASE_URL: postgres://postgres:postgres_dev_password@postgres:5432/neondb?sslmode=disable
+      JWT_SECRET: local-dev-jwt-secret-change-in-production-32bytes
+      KIOSK_HMAC_SECRET: local-dev-kiosk-hmac-secret-change-in-prod
+      CLOUDINARY_CLOUD_NAME: demo-cloud
+      CLOUDINARY_API_KEY: demo-key
+      CLOUDINARY_API_SECRET: demo-secret
+
+volumes:
+  pgdata:
