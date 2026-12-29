@@ -77,7 +77,7 @@ flowchart LR
 - **Session 1 (Complete):** Cargo Workspace (6 crates), 5 NeonDB SQLx migrations, complete pure `crates/domain` (errors, 5 value objects, 8 entities, domain events, 10 port traits, unit tests).
 - **Session 2 (Complete):** `crates/application` — Validated DTOs (`garde`), 9 modular use cases (each in its own folder), zero-copy `LiveWallHub` (256-event ring buffer), Argon2id/JWT/HMAC `AuthService`, and mock-port unit tests.
 - **Session 3 (Complete):** `crates/infrastructure` — NeonDB SQLx 0.9 pooled repositories (`min_connections = 0`, `FOR UPDATE SKIP LOCKED`), Cloudinary SHA-256 signer/constant-time webhook verifier/URL builder, Moka &amp; Upstash cache adapters, Brevo-to-Resend failover mailer, Telegram WO alerts, and `wiremock` integration tests.
-- **Session 4:** Askama SSR guest templates (`< 8 KB` Ivory Atelier) &amp; `crates/worker` background processors.
+- **Session 4 (Complete):** Askama Ivory Atelier SSR &amp; email templates (`< 8 KB`, `noindex, nofollow`, auto-escaping) &amp; `crates/worker` (`tokio::sync::Notify` outbox processor, UU PDP H+7 PII retention sweeper, Cloudinary orphan sweeper, graceful shutdown supervisor).
 - **Session 5:** `crates/api` — Axum 0.8 router, RFC 9457 errors, HMAC/JWT auth, rate limits, SSE/WS Live Wall, OpenAPI 3.1.
 - **Session 6:** `crates/server` binary (`mimalloc`), Distroless `Dockerfile`, Docker Compose, CI workflow, `k6` load test.
 

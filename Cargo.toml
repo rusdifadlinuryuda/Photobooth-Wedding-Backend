@@ -18,6 +18,7 @@ repository = "https://github.com/rusdifadlinuryuda/Photobooth-Wedding-Backend"
 
 [workspace.dependencies]
 argon2 = { version = "0.5", features = ["std"] }
+askama = "0.16"
 async-trait = "0.1"
 dashmap = "6"
 garde = { version = "0.23", features = ["derive", "email", "url", "pattern"] }
@@ -37,6 +38,7 @@ time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
 regex = "1.11"
 secrecy = { version = "0.10", features = ["serde"] }
 tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+tokio-util = "0.7"
 tracing = "0.1"
 utoipa = { version = "6.0", features = ["uuid", "time"] }
 wiremock = "0.6"

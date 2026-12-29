@@ -7,4 +7,5 @@ license.workspace = true
 
 [dependencies]
 application.workspace = true
+askama.workspace = true
 domain.workspace = true

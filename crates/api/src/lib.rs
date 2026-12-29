@@ -1,3 +1,5 @@
-//! Inbound HTTP, SSE, WebSocket, and Askama SSR adapter built on Axum 0.8.
-//! Implemented in Backend Session 5.
+//! Inbound HTTP / SSE / WebSocket / Askama SSR adapter crate (Axum 0.8.9).
+//! Askama guest templates compiled in Session 4; full router implemented in Session 5.
+
 pub use application;
+pub mod templates;

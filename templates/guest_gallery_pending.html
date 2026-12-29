@@ -1,0 +1,13 @@
+{% extends "layouts/base_atelier.html" %}
+
+{% block head %}
+  <meta http-equiv="refresh" content="10" />
+{% endblock %}
+
+{% block content %}
+  <section class="frame">
+    <div class="ring" aria-hidden="true"></div>
+    <p class="pending-copy">Kenangan Anda sedang dikirim dari booth &mdash; halaman ini akan terbarui otomatis begitu siap.</p>
+    <a class="btn btn-secondary" href="/p/{{ short_code }}">Muat Ulang Sekarang</a>
+  </section>
+{% endblock %}

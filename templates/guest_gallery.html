@@ -1,0 +1,63 @@
+{% extends "layouts/base_atelier.html" %}
+
+{% block content %}
+  <section class="frame">
+    <img id="photo-preview" src="{{ primary_image_url }}" alt="Foto {{ couple_names }} {{ short_code }}" loading="eager" decoding="async" />
+    {% if let Some(wish) = guest_wish_text %}
+      <p class="wish">&ldquo;{{ wish }}&rdquo;</p>
+    {% endif %}
+    {% if let Some(path) = signature_svg_path %}
+      <svg class="sig" viewBox="0 0 360 120" role="img" aria-label="Tanda tangan tamu">
+        <path d="{{ path }}" fill="none" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    {% endif %}
+  </section>
+
+  <nav class="actions" aria-label="Aksi galeri">
+    <a id="save-btn" class="btn btn-primary" href="{{ primary_download_url }}" download="Rusdi-Risa-{{ short_code }}">Simpan Foto ke Galeri</a>
+    <a class="btn btn-secondary" href="{{ whatsapp_share_url }}" target="_blank" rel="noopener noreferrer">Bagikan ke WhatsApp</a>
+  </nav>
+
+  <section class="email-card">
+    <form id="email-form">
+      <label class="email-label" for="guest-email">Kirim Salinan ke Email</label>
+      <div class="email-row">
+        <input id="guest-email" class="email-input" type="email" required placeholder="nama@email.com" autocomplete="email" />
+        <button class="email-submit" type="submit">Kirim</button>
+      </div>
+      <p id="email-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  var saveBtn=document.getElementById("save-btn");
+  if(saveBtn&&navigator.canShare){
+    saveBtn.addEventListener("click",function(e){
+      var url=saveBtn.getAttribute("href");
+      fetch(url).then(function(r){return r.blob()}).then(function(b){
+        var ext=(b.type&&b.type.indexOf("webp")!==-1)?"webp":"jpg";
+        var f=new File([b],"Rusdi-Risa-{{ short_code }}."+ext,{type:b.type||"image/jpeg"});
+        if(navigator.canShare({files:[f]})){e.preventDefault();navigator.share({files:[f],title:"{{ couple_names }}"}).catch(function(){});}
+      }).catch(function(){});
+    });
+  }
+  var form=document.getElementById("email-form");
+  var input=document.getElementById("guest-email");
+  var status=document.getElementById("email-status");
+  if(form){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var email=(input.value||"").trim();
+      if(!email)return;
+      status.textContent="Mengirim permintaan...";
+      fetch("/v1/gallery/{{ short_code }}/email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email})})
+        .then(function(r){status.textContent=r.ok?"Salinan sedang dikirim ke email Anda.":"Gagal mengirim. Silakan coba lagi.";if(r.ok)input.value="";})
+        .catch(function(){status.textContent="Koneksi bermasalah. Silakan coba lagi.";});
+    });
+  }
+})();
+</script>
+{% endblock %}

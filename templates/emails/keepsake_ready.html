@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kenangan Pernikahan {{ couple_names }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAF7F2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1C1917;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF7F2;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background-color:#FFFFFF;border:1px solid #E7E0D4;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="padding:28px 24px 12px;text-align:center;">
+              <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;color:#1C1917;letter-spacing:0.04em;">{{ couple_names }}</h1>
+              <p style="margin:6px 0 0;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#78716C;">{{ hashtag }}</p>
+              <p style="margin:12px 0 0;font-size:12px;letter-spacing:0.12em;color:#8F6B36;">Kode Sesi: {{ short_code }}</p>
+            </td>
+          </tr>
+          {% if let Some(preview) = preview_image_url %}
+          <tr>
+            <td style="padding:8px 24px 12px;text-align:center;">
+              <img src="{{ preview }}" alt="Foto {{ couple_names }} {{ short_code }}" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:8px;border:1px solid #E7E0D4;" />
+            </td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td style="padding:12px 24px 28px;text-align:center;">
+              <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#57534E;">
+                Terima kasih telah merayakan hari bahagia kami. Foto kenangan Anda siap dibuka dan disimpan dalam resolusi penuh.
+              </p>
+              <a href="{{ share_url }}" style="display:inline-block;padding:14px 28px;background-color:#B48A4E;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;border-radius:8px;">
+                Buka &amp; Simpan Foto
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 24px;border-top:1px solid #E7E0D4;text-align:center;font-size:11px;line-height:1.5;color:#78716C;">
+              Sesuai kepatuhan privasi UU PDP, alamat email Anda tidak disimpan permanen setelah pesan ini terkirim.<br />
+              Lumina Atelier Booth &mdash; {{ couple_names }}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
