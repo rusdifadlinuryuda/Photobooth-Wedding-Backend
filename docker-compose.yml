@@ -37,6 +37,12 @@ services:
       DATABASE_URL: postgres://postgres:postgres_dev_password@postgres:5432/neondb?sslmode=disable
       JWT_SECRET: local-dev-jwt-secret-change-in-production-32bytes
       KIOSK_HMAC_SECRET: local-dev-kiosk-hmac-secret-change-in-prod
+      # Set AWS_* vars from `neon deploy` to use Neon Object Storage (preferred):
+      # AWS_ENDPOINT_URL_S3: https://storage.example.neon.tech
+      # AWS_ACCESS_KEY_ID: ""
+      # AWS_SECRET_ACCESS_KEY: ""
+      # AWS_REGION: ap-southeast-1
+      # NEON_STORAGE_BUCKET: uploads
       CLOUDINARY_CLOUD_NAME: demo-cloud
       CLOUDINARY_API_KEY: demo-key
       CLOUDINARY_API_SECRET: demo-secret

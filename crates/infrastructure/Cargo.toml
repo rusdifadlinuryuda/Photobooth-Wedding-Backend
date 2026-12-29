@@ -9,6 +9,7 @@ license.workspace = true
 async-trait.workspace = true
 domain.workspace = true
 hex.workspace = true
+hmac.workspace = true
 moka.workspace = true
 reqwest.workspace = true
 secrecy.workspace = true

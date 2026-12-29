@@ -7,7 +7,7 @@
   <img alt="Axum 0.8" src="https://img.shields.io/badge/Axum-0.8.9-7A5C30?style=flat-square&logo=rust&logoColor=FDFBF7" />
   <img alt="Tokio 1.55" src="https://img.shields.io/badge/Tokio-Async_Runtime-12110F?style=flat-square&logo=rust&logoColor=D4B47A" />
   <img alt="NeonDB Postgres 17" src="https://img.shields.io/badge/NeonDB-PostgreSQL_17-3D543E?style=flat-square&logo=postgresql&logoColor=FDFBF7" />
-  <img alt="Cloudinary CDN" src="https://img.shields.io/badge/Cloudinary-Signed_Direct_Upload-7A5C30?style=flat-square&logo=cloudinary&logoColor=FDFBF7" />
+  <img alt="Neon Object Storage" src="https://img.shields.io/badge/Neon_Storage-S3_SigV4-7A5C30?style=flat-square&logo=amazons3&logoColor=FDFBF7" />
   <img alt="OpenAPI 3.1" src="https://img.shields.io/badge/OpenAPI-3.1_utoipa-12110F?style=flat-square&logo=openapiinitiative&logoColor=D4B47A" />
   <img alt="Distroless Docker" src="https://img.shields.io/badge/Docker-Distroless_Nonroot-3D543E?style=flat-square&logo=docker&logoColor=FDFBF7" />
   <img alt="Monthly Cost" src="https://img.shields.io/badge/Cloud_Cost-$0%2Fmonth-3D543E?style=flat-square" />
@@ -79,7 +79,8 @@ flowchart LR
 | Service | Free Tier Quota | Safeguard Strategy |
 | :--- | :--- | :--- |
 | **NeonDB (PostgreSQL 17)** | 100 CU-hours/mo, 1 GB storage, 5 GB egress | Pooled `-pooler` runtime URL, `min_connections = 0`, `moka` cache-aside shield |
-| **Cloudinary** | 25 Credits/mo | Direct signed browser uploads, zero eager transforms, single named wall thumbnail (`t_rr_wall_thumb`) |
+| **Neon Object Storage (S3)** | Branches with NeonDB (copy-on-write) | Default primary storage (`uploads` bucket), pure-Rust SigV4 presigned `PUT`/`GET` URLs |
+| **Cloudinary (Optional)** | 25 Credits/mo | Automatic fallback if `AWS_*` storage env vars are unset |
 | **Brevo + Resend** | 300 + 100 emails/day | `CompositeEmailAdapter` automatic failover on quota exhaustion |
 | **Telegram Bot API** | Unlimited free | Instant WO alerts when paper &le; 20 sheets, camera drops, or offline queue builds up |
 

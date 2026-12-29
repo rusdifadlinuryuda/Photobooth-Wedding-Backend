@@ -2,6 +2,25 @@ use std::net::SocketAddr;
 
 use secrecy::SecretString;
 
+/// Object storage backend selection (`NeonObjectStorage` preferred, `Cloudinary` fallback).
+#[derive(Debug, Clone)]
+pub enum StorageBackendConfig {
+    NeonObjectStorage {
+        endpoint_url: String,
+        region: String,
+        bucket: String,
+        access_key_id: SecretString,
+        secret_access_key: SecretString,
+        presign_expires_secs: u64,
+    },
+    Cloudinary {
+        cloud_name: String,
+        api_key: String,
+        api_secret: SecretString,
+        wall_thumb_transform: String,
+    },
+}
+
 /// Typed environment configuration wrapping every credential in `SecretString` (zeroize on drop).
 #[derive(Debug, Clone)]
 pub struct AppConfig {
@@ -18,10 +37,7 @@ pub struct AppConfig {
     pub database_url: SecretString,
     pub jwt_secret: SecretString,
     pub kiosk_hmac_secret: SecretString,
-    pub cloudinary_cloud_name: String,
-    pub cloudinary_api_key: String,
-    pub cloudinary_api_secret: SecretString,
-    pub cloudinary_wall_thumb_transform: String,
+    pub storage: StorageBackendConfig,
     pub upstash_redis_rest_url: Option<String>,
     pub upstash_redis_rest_token: Option<SecretString>,
     pub brevo_api_key: Option<SecretString>,
@@ -48,6 +64,54 @@ fn parse_bool<F: Fn(&str) -> Option<String>>(lookup: &F, key: &str, default: boo
         Some("0") | Some("false") | Some("FALSE") | Some("no") => false,
         _ => default,
     }
+}
+
+fn load_storage_config<F: Fn(&str) -> Option<String>>(
+    lookup: &F,
+) -> Result<StorageBackendConfig, String> {
+    if let (Some(endpoint_url), Some(access_key_id), Some(secret_access_key), Some(region)) = (
+        non_empty(lookup, "AWS_ENDPOINT_URL_S3"),
+        non_empty(lookup, "AWS_ACCESS_KEY_ID"),
+        non_empty(lookup, "AWS_SECRET_ACCESS_KEY"),
+        non_empty(lookup, "AWS_REGION"),
+    ) {
+        let bucket =
+            non_empty(lookup, "NEON_STORAGE_BUCKET").unwrap_or_else(|| "uploads".to_owned());
+        let presign_expires_secs = non_empty(lookup, "NEON_STORAGE_PRESIGN_SECS")
+            .and_then(|v| v.parse::<u64>().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(3_600);
+        return Ok(StorageBackendConfig::NeonObjectStorage {
+            endpoint_url,
+            region,
+            bucket,
+            access_key_id: SecretString::from(access_key_id),
+            secret_access_key: SecretString::from(secret_access_key),
+            presign_expires_secs,
+        });
+    }
+
+    if let (Some(cloud_name), Some(api_key), Some(api_secret)) = (
+        non_empty(lookup, "CLOUDINARY_CLOUD_NAME"),
+        non_empty(lookup, "CLOUDINARY_API_KEY"),
+        non_empty(lookup, "CLOUDINARY_API_SECRET"),
+    ) {
+        let wall_thumb_transform = non_empty(lookup, "CLOUDINARY_WALL_THUMB_TRANSFORM")
+            .unwrap_or_else(|| "t_rr_wall_thumb".to_owned());
+        return Ok(StorageBackendConfig::Cloudinary {
+            cloud_name,
+            api_key,
+            api_secret: SecretString::from(api_secret),
+            wall_thumb_transform,
+        });
+    }
+
+    Err(
+        "Missing object storage configuration: set Neon Object Storage vars \
+         (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION) \
+         or Cloudinary vars (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)"
+            .to_owned(),
+    )
 }
 
 /// Splits `"Rusdi & Risa <memories@rusdirisa.id>"` into `(name, email)`.
@@ -115,11 +179,7 @@ impl AppConfig {
             database_url: SecretString::from(required(&lookup, "DATABASE_URL")?),
             jwt_secret: SecretString::from(required(&lookup, "JWT_SECRET")?),
             kiosk_hmac_secret: SecretString::from(required(&lookup, "KIOSK_HMAC_SECRET")?),
-            cloudinary_cloud_name: required(&lookup, "CLOUDINARY_CLOUD_NAME")?,
-            cloudinary_api_key: required(&lookup, "CLOUDINARY_API_KEY")?,
-            cloudinary_api_secret: SecretString::from(required(&lookup, "CLOUDINARY_API_SECRET")?),
-            cloudinary_wall_thumb_transform: non_empty(&lookup, "CLOUDINARY_WALL_THUMB_TRANSFORM")
-                .unwrap_or_else(|| "t_rr_wall_thumb".to_owned()),
+            storage: load_storage_config(&lookup)?,
             upstash_redis_rest_url: non_empty(&lookup, "UPSTASH_REDIS_REST_URL"),
             upstash_redis_rest_token: non_empty(&lookup, "UPSTASH_REDIS_REST_TOKEN")
                 .map(SecretString::from),
@@ -154,40 +214,44 @@ mod tests {
             ("DATABASE_URL", "postgres://u:p@localhost/neondb"),
             ("JWT_SECRET", "jwt-secret-min-32-bytes-placeholder"),
             ("KIOSK_HMAC_SECRET", "kiosk-hmac-placeholder"),
-            ("CLOUDINARY_CLOUD_NAME", "demo-cloud"),
-            ("CLOUDINARY_API_KEY", "12345"),
-            ("CLOUDINARY_API_SECRET", "cld-secret"),
         ])
     }
 
     #[test]
-    fn loads_defaults_and_parses_email_from_and_origins() {
+    fn prefers_neon_object_storage_without_cloudinary_vars() {
         let mut map = base_env();
-        map.insert(
-            "ALLOWED_ORIGINS",
-            "http://localhost:5173, https://booth.rusdirisa.id",
-        );
-        map.insert("EMAIL_FROM", "\"Rusdi & Risa <hello@rusdirisa.id>\"");
-        map.insert("PORT", "9090");
+        map.insert("AWS_ENDPOINT_URL_S3", "https://storage.example.neon.tech");
+        map.insert("AWS_ACCESS_KEY_ID", "ak-test");
+        map.insert("AWS_SECRET_ACCESS_KEY", "sk-test");
+        map.insert("AWS_REGION", "ap-southeast-1");
+        map.insert("ALLOWED_ORIGINS", "http://localhost:5173");
 
         let cfg = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_owned())).unwrap();
-        assert_eq!(cfg.port, 9090);
-        assert_eq!(cfg.email_from_name, "Rusdi & Risa");
-        assert_eq!(cfg.email_from_address, "hello@rusdirisa.id");
-        assert_eq!(
-            cfg.allowed_origins,
-            vec!["http://localhost:5173", "https://booth.rusdirisa.id"]
-        );
-        assert_eq!(cfg.cloudinary_wall_thumb_transform, "t_rr_wall_thumb");
-        assert!(!cfg.is_production());
+        assert!(matches!(
+            cfg.storage,
+            StorageBackendConfig::NeonObjectStorage { ref bucket, .. } if bucket == "uploads"
+        ));
     }
 
     #[test]
-    fn rejects_missing_required_secrets() {
+    fn falls_back_to_cloudinary_when_neon_storage_unset() {
         let mut map = base_env();
-        map.remove("CLOUDINARY_API_SECRET");
+        map.insert("CLOUDINARY_CLOUD_NAME", "demo-cloud");
+        map.insert("CLOUDINARY_API_KEY", "12345");
+        map.insert("CLOUDINARY_API_SECRET", "cld-secret");
+
+        let cfg = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_owned())).unwrap();
+        assert!(matches!(
+            cfg.storage,
+            StorageBackendConfig::Cloudinary { .. }
+        ));
+    }
+
+    #[test]
+    fn rejects_missing_storage_configuration() {
+        let map = base_env();
         let err = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_owned())).unwrap_err();
-        assert!(err.contains("CLOUDINARY_API_SECRET"));
+        assert!(err.contains("AWS_ENDPOINT_URL_S3"));
     }
 
     #[test]

@@ -9,7 +9,6 @@ use application::use_cases::{
     SyncSessionUseCase,
 };
 use axum::Router;
-use infrastructure::cloudinary::{CloudinaryAdapter, CloudinaryConfig};
 use infrastructure::postgres::{
     NeonPoolConfig, PgAnalyticsRepository, PgEventRepository, PgOutboxRepository,
     PgSessionRepository, PgTemplateRepository, create_neon_pool, run_migrations,
@@ -22,7 +21,7 @@ use worker::outbox_processor::{OutboxDispatchContext, OutboxProcessor, OutboxWor
 use worker::pii_retention_sweeper::{PiiRetentionSweeper, PiiSweeperConfig};
 use worker::supervisor::WorkerHandles;
 
-use crate::adapters::{build_cache, build_mailer, build_notifier};
+use crate::adapters::{build_cache, build_mailer, build_media_storage, build_notifier};
 use crate::config::AppConfig;
 use crate::readiness::NeonReadinessChecker;
 
@@ -53,13 +52,7 @@ pub async fn bootstrap(
     let outbox_repo = Arc::new(PgOutboxRepository::new(pool.clone()));
     let analytics_repo = Arc::new(PgAnalyticsRepository::new(pool.clone()));
 
-    let mut cld_cfg = CloudinaryConfig::new(
-        config.cloudinary_cloud_name.clone(),
-        config.cloudinary_api_key.clone(),
-        config.cloudinary_api_secret.clone(),
-    );
-    cld_cfg.wall_named_transform = config.cloudinary_wall_thumb_transform.clone();
-    let media_storage = Arc::new(CloudinaryAdapter::new(cld_cfg, http.clone()));
+    let media_storage = build_media_storage(config, http.clone());
 
     let cache = build_cache(config, http.clone());
     let mailer = build_mailer(config, http.clone());
@@ -82,7 +75,7 @@ pub async fn bootstrap(
         },
         readiness: Arc::new(NeonReadinessChecker {
             pool: pool.clone(),
-            cloudinary_configured: !config.cloudinary_cloud_name.is_empty(),
+            storage_configured: true,
         }),
         auth_service,
         event_repo: event_repo.clone(),

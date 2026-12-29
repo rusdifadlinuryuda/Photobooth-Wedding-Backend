@@ -1,16 +1,58 @@
 use std::sync::Arc;
 
-use domain::ports::{CachePort, MailerPort, NotifierPort};
+use domain::ports::{CachePort, MailerPort, MediaStoragePort, NotifierPort};
 use infrastructure::alerts::{TelegramAlertAdapter, TelegramConfig};
 use infrastructure::cache::{
     MokaCacheAdapter, MokaCacheConfig, UpstashConfig, UpstashRedisAdapter,
 };
+use infrastructure::cloudinary::{CloudinaryAdapter, CloudinaryConfig};
 use infrastructure::email::{
     BrevoConfig, BrevoMailerAdapter, CompositeEmailAdapter, ResendConfig, ResendMailerAdapter,
 };
+use infrastructure::neon_storage::{NeonObjectStorageAdapter, NeonStorageConfig};
 
-use crate::config::AppConfig;
+use crate::config::{AppConfig, StorageBackendConfig};
 use crate::fallbacks::{LoggingNoopMailer, LoggingNoopNotifier};
+
+pub fn build_media_storage(config: &AppConfig, http: reqwest::Client) -> Arc<dyn MediaStoragePort> {
+    match &config.storage {
+        StorageBackendConfig::NeonObjectStorage {
+            endpoint_url,
+            region,
+            bucket,
+            access_key_id,
+            secret_access_key,
+            presign_expires_secs,
+        } => {
+            tracing::info!(
+                bucket = %bucket,
+                region = %region,
+                "Media storage adapter: Neon Object Storage (S3 SigV4 path-style)"
+            );
+            let mut cfg = NeonStorageConfig::new(
+                endpoint_url.clone(),
+                region.clone(),
+                bucket.clone(),
+                access_key_id.clone(),
+                secret_access_key.clone(),
+            );
+            cfg.download_expires_secs = *presign_expires_secs;
+            Arc::new(NeonObjectStorageAdapter::new(cfg, http))
+        }
+        StorageBackendConfig::Cloudinary {
+            cloud_name,
+            api_key,
+            api_secret,
+            wall_thumb_transform,
+        } => {
+            tracing::info!(cloud_name = %cloud_name, "Media storage adapter: Cloudinary");
+            let mut cfg =
+                CloudinaryConfig::new(cloud_name.clone(), api_key.clone(), api_secret.clone());
+            cfg.wall_named_transform = wall_thumb_transform.clone();
+            Arc::new(CloudinaryAdapter::new(cfg, http))
+        }
+    }
+}
 
 pub fn build_cache(config: &AppConfig, http: reqwest::Client) -> Arc<dyn CachePort> {
     if let (Some(rest_url), Some(rest_token)) = (
