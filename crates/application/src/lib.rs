@@ -1,3 +1,6 @@
-//! Application layer: validated DTOs, use cases, and zero-copy Live Wall broadcast hub.
-//! Implemented in Backend Session 2.
+pub mod dto;
+pub mod services;
+pub mod use_cases;
+
 pub use domain;
+pub use services::LiveWallHub;

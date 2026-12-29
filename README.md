@@ -75,7 +75,7 @@ flowchart LR
 ## Development Roadmap
 
 - **Session 1 (Complete):** Cargo Workspace (6 crates), 5 NeonDB SQLx migrations, complete pure `crates/domain` (errors, 5 value objects, 8 entities, domain events, 10 port traits, unit tests).
-- **Session 2:** `crates/application` — Validated DTOs, 9 use cases, zero-copy `LiveWallHub`, mock-port tests.
+- **Session 2 (Complete):** `crates/application` — Validated DTOs (`garde`), 9 modular use cases (each in its own folder), zero-copy `LiveWallHub` (256-event ring buffer), Argon2id/JWT/HMAC `AuthService`, and mock-port unit tests.
 - **Session 3:** `crates/infrastructure` — NeonDB SQLx repos, Cloudinary signer/verifier, Moka cache, Brevo/Resend mailer, Telegram alerts.
 - **Session 4:** Askama SSR guest templates (`< 8 KB` Ivory Atelier) &amp; `crates/worker` background processors.
 - **Session 5:** `crates/api` — Axum 0.8 router, RFC 9457 errors, HMAC/JWT auth, rate limits, SSE/WS Live Wall, OpenAPI 3.1.
