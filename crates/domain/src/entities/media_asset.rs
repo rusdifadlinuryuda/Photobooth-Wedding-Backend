@@ -13,6 +13,8 @@ pub enum AssetKind {
     BoomerangGif,
     #[serde(rename = "VIDEO_GREETING")]
     VideoGreeting,
+    #[serde(rename = "VOICE_NOTE_AUDIO")]
+    VoiceNoteAudio,
 }
 
 impl AssetKind {
@@ -22,19 +24,32 @@ impl AssetKind {
             Self::CompositePrint300Dpi => "print",
             Self::BoomerangGif => "boomerang",
             Self::VideoGreeting => "greeting",
+            Self::VoiceNoteAudio => "voice-note",
         }
     }
 
     pub fn resource_type(&self) -> &'static str {
         match self {
             Self::VideoGreeting => "video",
+            Self::VoiceNoteAudio => "audio",
             _ => "image",
+        }
+    }
+
+    pub fn default_extension(&self) -> &'static str {
+        match self {
+            Self::CompositeSocialWebp => "webp",
+            Self::CompositePrint300Dpi => "jpg",
+            Self::BoomerangGif => "gif",
+            Self::VideoGreeting => "mp4",
+            Self::VoiceNoteAudio => "webm",
         }
     }
 
     pub fn max_allowed_bytes(&self) -> i64 {
         match self {
             Self::VideoGreeting => 25 * 1024 * 1024,
+            Self::VoiceNoteAudio => 12 * 1024 * 1024,
             _ => 10 * 1024 * 1024,
         }
     }

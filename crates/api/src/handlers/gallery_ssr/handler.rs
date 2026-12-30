@@ -57,7 +57,7 @@ pub async fn guest_gallery_ssr(
                 .assets
                 .iter()
                 .find(|a| a.kind == AssetKind::CompositeSocialWebp)
-                .or_else(|| view.assets.first());
+                .or_else(|| view.assets.iter().find(|a| a.kind != AssetKind::VoiceNoteAudio));
 
             let (primary_image_url, primary_download_url) = primary
                 .map(|a| (a.secure_url.clone(), a.download_url.clone()))
@@ -67,6 +67,8 @@ pub async fn guest_gallery_ssr(
                 couple_names: view.couple_names,
                 hashtag: view.hashtag,
                 short_code: view.short_code,
+                guest_name: view.guest_name,
+                voice_note_url: view.voice_note_url,
                 primary_image_url,
                 primary_download_url,
                 whatsapp_share_url: view.whatsapp_share_url,

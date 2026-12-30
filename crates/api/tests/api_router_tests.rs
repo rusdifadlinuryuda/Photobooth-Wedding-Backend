@@ -375,5 +375,153 @@ async fn cloudinary_webhook_and_openapi_spec_work() {
     assert_eq!(spec_resp.status(), StatusCode::OK);
     let spec = read_json(spec_resp).await;
     assert!(spec["paths"]["/v1/kiosk/sessions/sync"].is_object());
+    assert!(spec["paths"]["/v1/guest/media/upload"].is_object());
+    assert!(spec["paths"]["/v1/guest/sessions/sync"].is_object());
     assert!(spec["paths"]["/p/{short_code}"].is_object());
+}
+
+#[tokio::test]
+async fn guest_photo_and_voice_note_upload_sync_and_view_together() {
+    let (state, _) = build_test_state(Arc::new(AtomicBool::new(true)));
+    let app = build_router(state);
+
+    // 1. Upload guest photo
+    let photo_resp = app
+        .clone()
+        .oneshot(
+            Request::post(
+                "/v1/guest/media/upload?eventSlug=rusdi-risa-2026&shortCode=RR-923G&guestName=Budi%20Santoso&kind=COMPOSITE_SOCIAL_WEBP&format=webp",
+            )
+            .header(header::CONTENT_TYPE, "image/webp")
+            .body(Body::from(vec![1u8, 2, 3, 4]))
+            .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(photo_resp.status(), StatusCode::CREATED);
+    let photo_json = read_json(photo_resp).await;
+    assert_eq!(
+        photo_json["objectKey"],
+        "rusdi-risa-2026/guests/budi-santoso-RR-923G/budi-santoso-social.webp"
+    );
+
+    // 2. Upload guest voice note into the exact same guest folder
+    let vn_resp = app
+        .clone()
+        .oneshot(
+            Request::post(
+                "/v1/guest/media/upload?eventSlug=rusdi-risa-2026&shortCode=RR-923G&guestName=Budi%20Santoso&kind=VOICE_NOTE_AUDIO&format=webm",
+            )
+            .header(header::CONTENT_TYPE, "audio/webm")
+            .body(Body::from(vec![5u8, 6, 7, 8]))
+            .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(vn_resp.status(), StatusCode::CREATED);
+    let vn_json = read_json(vn_resp).await;
+    assert_eq!(
+        vn_json["objectKey"],
+        "rusdi-risa-2026/guests/budi-santoso-RR-923G/budi-santoso-voice-note.webm"
+    );
+
+    // 3. Sync both assets together under one session
+    let session_id = Uuid::now_v7();
+    let sync_resp = app
+        .clone()
+        .oneshot(
+            Request::post("/v1/guest/sessions/sync")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "id": session_id,
+                        "eventSlug": TEST_EVENT_SLUG,
+                        "kioskDeviceId": "mobile-web",
+                        "shortCode": "RR-923G",
+                        "guestName": "Budi Santoso",
+                        "captureMode": "strip_2x6",
+                        "templateId": "rr-sage-mauve-strip-3",
+                        "filterId": "natural-true",
+                        "allowLiveWall": true,
+                        "printCopiesRequested": 1,
+                        "printStatus": "NONE",
+                        "capturedAt": "2027-01-18T11:00:00Z",
+                        "assets": [
+                            {
+                                "kind": "COMPOSITE_SOCIAL_WEBP",
+                                "cloudinaryPublicId": photo_json["objectKey"],
+                                "secureUrl": photo_json["secureUrl"],
+                                "format": "webp",
+                                "width": 600,
+                                "height": 1800,
+                                "byteSize": 4
+                            },
+                            {
+                                "kind": "VOICE_NOTE_AUDIO",
+                                "cloudinaryPublicId": vn_json["objectKey"],
+                                "secureUrl": vn_json["secureUrl"],
+                                "format": "webm",
+                                "width": 0,
+                                "height": 0,
+                                "byteSize": 4
+                            }
+                        ]
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(sync_resp.status(), StatusCode::OK);
+
+    // 4. Unified JSON gallery returns guestName + voiceNoteUrl + photo asset together
+    let gal_resp = app
+        .clone()
+        .oneshot(
+            Request::get("/v1/gallery/RR-923G")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(gal_resp.status(), StatusCode::OK);
+    let gal_json = read_json(gal_resp).await;
+    assert_eq!(gal_json["guestName"], "Budi Santoso");
+    assert_eq!(gal_json["voiceNoteUrl"], vn_json["secureUrl"]);
+
+    // 5. SSR share page displays both guest name & audio player
+    let ssr_resp = app
+        .clone()
+        .oneshot(Request::get("/p/RR-923G").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(ssr_resp.status(), StatusCode::OK);
+    let html = String::from_utf8(
+        ssr_resp
+            .into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes()
+            .to_vec(),
+    )
+    .unwrap();
+    assert!(html.contains("Budi Santoso"));
+    assert!(html.contains("<audio controls"));
+    assert!(html.len() < 8_192);
+
+    // 6. Live wall snapshot returns guestName + voiceNoteUrl
+    let wall_resp = app
+        .oneshot(
+            Request::get(format!("/v1/events/{TEST_EVENT_SLUG}/live-wall/snapshot"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(wall_resp.status(), StatusCode::OK);
+    let wall_json = read_json(wall_resp).await;
+    assert_eq!(wall_json["items"][0]["guestName"], "Budi Santoso");
+    assert_eq!(wall_json["items"][0]["voiceNoteUrl"], vn_json["secureUrl"]);
 }

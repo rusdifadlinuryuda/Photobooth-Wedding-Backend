@@ -22,6 +22,8 @@ pub struct GuestAssetLink {
 pub struct GuestGalleryView {
     pub session_id: Uuid,
     pub short_code: String,
+    pub guest_name: Option<String>,
+    pub voice_note_url: Option<String>,
     pub couple_names: String,
     pub hashtag: String,
     pub capture_mode: CaptureMode,

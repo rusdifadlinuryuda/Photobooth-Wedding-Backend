@@ -10,6 +10,9 @@ pub struct SignUploadCommand {
     pub event_slug: String,
     #[garde(length(min = 4, max = 12))]
     pub short_code: String,
+    #[garde(length(max = 120))]
+    #[serde(default)]
+    pub guest_name: Option<String>,
     #[garde(skip)]
     pub kind: AssetKind,
     #[garde(skip)]

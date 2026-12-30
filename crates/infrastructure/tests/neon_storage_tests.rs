@@ -34,6 +34,7 @@ fn presigned_upload_and_download_urls_include_sigv4_params_and_passthrough() {
         .sign_upload(&SignUploadRequest {
             event_slug: "rusdi-risa-2026".to_owned(),
             short_code: ShortCode::parse("RR-482A").unwrap(),
+            guest_name: None,
             kind: AssetKind::CompositeSocialWebp,
             timestamp: 1_767_008_535,
         })
@@ -64,6 +65,30 @@ fn presigned_upload_and_download_urls_include_sigv4_params_and_passthrough() {
         "Rusdi Risa/RR-482A.webp",
     );
     assert!(dl_url.contains("response-content-disposition=attachment"));
+
+    let (guest_folder, vn_key) = infrastructure::neon_storage::guest_object_key(
+        "rusdi-risa-2026",
+        "RR-482A",
+        Some("Budi Santoso"),
+        AssetKind::VoiceNoteAudio,
+        Some("m4a"),
+    );
+    let (_, photo_key) = infrastructure::neon_storage::guest_object_key(
+        "rusdi-risa-2026",
+        "RR-482A",
+        Some("Budi Santoso"),
+        AssetKind::CompositeSocialWebp,
+        Some("webp"),
+    );
+    assert_eq!(guest_folder, "rusdi-risa-2026/guests/budi-santoso-RR-482A");
+    assert_eq!(
+        vn_key,
+        "rusdi-risa-2026/guests/budi-santoso-RR-482A/budi-santoso-voice-note.m4a"
+    );
+    assert_eq!(
+        photo_key,
+        "rusdi-risa-2026/guests/budi-santoso-RR-482A/budi-santoso-social.webp"
+    );
 
     let external = "https://res.cloudinary.com/demo/image/upload/v1/legacy.webp";
     assert_eq!(adapter.build_wall_thumbnail_url(external), external);

@@ -97,6 +97,7 @@ pub fn asset_kind_to_str(k: AssetKind) -> &'static str {
         AssetKind::CompositePrint300Dpi => "COMPOSITE_PRINT_300DPI",
         AssetKind::BoomerangGif => "BOOMERANG_GIF",
         AssetKind::VideoGreeting => "VIDEO_GREETING",
+        AssetKind::VoiceNoteAudio => "VOICE_NOTE_AUDIO",
     }
 }
 
@@ -106,6 +107,7 @@ pub fn parse_asset_kind(raw: &str) -> Result<AssetKind, DomainError> {
         "COMPOSITE_PRINT_300DPI" => Ok(AssetKind::CompositePrint300Dpi),
         "BOOMERANG_GIF" => Ok(AssetKind::BoomerangGif),
         "VIDEO_GREETING" => Ok(AssetKind::VideoGreeting),
+        "VOICE_NOTE_AUDIO" => Ok(AssetKind::VoiceNoteAudio),
         other => Err(DomainError::RepositoryError(format!(
             "Unknown asset kind: {other}"
         ))),

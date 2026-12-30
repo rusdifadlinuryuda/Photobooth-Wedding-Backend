@@ -65,6 +65,7 @@ fn photo_session_live_wall_visibility_enforces_consent_and_moderation() {
         kiosk_device_id: "kiosk-01".to_owned(),
         short_code: ShortCode::parse("RR-482A").expect("code"),
         access_token: AccessToken::generate(),
+        guest_name: Some("Budi Santoso".to_owned()),
         capture_mode: CaptureMode::Strip2x6,
         template_id: Some("rr-ivory-gold-strip-01".to_owned()),
         filter_id: "warm-ivory-film".to_owned(),

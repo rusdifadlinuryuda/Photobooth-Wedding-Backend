@@ -85,6 +85,7 @@ fn make_session(
             kiosk_device_id: "kiosk-01".to_owned(),
             short_code: ShortCode::parse(code).unwrap(),
             access_token: AccessToken::generate(),
+            guest_name: Some("Budi Santoso".to_owned()),
             capture_mode: CaptureMode::Strip2x6,
             template_id: None,
             filter_id: "natural-true".to_owned(),

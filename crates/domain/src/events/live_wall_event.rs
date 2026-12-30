@@ -12,7 +12,9 @@ pub enum LiveWallEvent {
     SessionPublished {
         session_id: Uuid,
         short_code: String,
+        guest_name: Option<String>,
         thumb_url: String,
+        voice_note_url: Option<String>,
         aspect_ratio: f32,
         guest_wish_text: Option<String>,
         signature_svg_path: Option<String>,

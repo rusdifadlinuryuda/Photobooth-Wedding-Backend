@@ -93,6 +93,7 @@ impl SessionRepository for PgSessionRepository {
             .bind(session.captured_at)
             .bind(session.synced_at)
             .bind(session.download_count)
+            .bind(&session.guest_name)
             .fetch_one(&mut *tx)
             .await
             .map_err(map_sqlx_err)?;

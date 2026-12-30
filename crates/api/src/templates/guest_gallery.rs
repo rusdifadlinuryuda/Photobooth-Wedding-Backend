@@ -6,6 +6,8 @@ pub struct GuestGalleryTemplate {
     pub couple_names: String,
     pub hashtag: String,
     pub short_code: String,
+    pub guest_name: Option<String>,
+    pub voice_note_url: Option<String>,
     pub primary_image_url: String,
     pub primary_download_url: String,
     pub whatsapp_share_url: String,

@@ -80,6 +80,7 @@ fn postgres_enum_mappers_round_trip_cleanly() {
         AssetKind::CompositePrint300Dpi,
         AssetKind::BoomerangGif,
         AssetKind::VideoGreeting,
+        AssetKind::VoiceNoteAudio,
     ] {
         assert_eq!(parse_asset_kind(asset_kind_to_str(kind)).unwrap(), kind);
     }

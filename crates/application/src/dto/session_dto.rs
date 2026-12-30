@@ -18,9 +18,9 @@ pub struct SyncAssetInput {
     pub secure_url: String,
     #[garde(length(min = 2, max = 16))]
     pub format: String,
-    #[garde(range(min = 1, max = 10_000))]
+    #[garde(range(min = 0, max = 10_000))]
     pub width: i32,
-    #[garde(range(min = 1, max = 10_000))]
+    #[garde(range(min = 0, max = 10_000))]
     pub height: i32,
     #[garde(range(min = 1, max = 30_000_000))]
     pub byte_size: i32,
@@ -39,6 +39,9 @@ pub struct SyncSessionCommand {
     pub kiosk_device_id: String,
     #[garde(length(min = 4, max = 12))]
     pub short_code: String,
+    #[garde(length(max = 120))]
+    #[serde(default)]
+    pub guest_name: Option<String>,
     #[garde(skip)]
     pub capture_mode: CaptureMode,
     #[garde(skip)]

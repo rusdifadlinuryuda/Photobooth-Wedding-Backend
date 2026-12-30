@@ -69,3 +69,8 @@ pub fn admin_pin_rate_limit_layer() -> AppGovernorLayer {
 pub fn guest_email_rate_limit_layer() -> AppGovernorLayer {
     build_governor_layer(12, 5)
 }
+
+/// Generous upload shield for mobile guest photo + voice note submissions.
+pub fn guest_upload_rate_limit_layer() -> AppGovernorLayer {
+    build_governor_layer(1, 30)
+}

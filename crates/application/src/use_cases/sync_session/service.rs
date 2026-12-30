@@ -39,6 +39,10 @@ impl SyncSessionUseCase {
             .guest_wish_text
             .as_deref()
             .and_then(|text| GuestWish::sanitize_text(text, 280));
+        let sanitized_guest_name = cmd
+            .guest_name
+            .as_deref()
+            .and_then(|name| GuestWish::sanitize_text(name, 120));
 
         let event = self
             .event_repo
@@ -61,6 +65,7 @@ impl SyncSessionUseCase {
             kiosk_device_id: cmd.kiosk_device_id,
             short_code: short_code.clone(),
             access_token,
+            guest_name: sanitized_guest_name,
             capture_mode: cmd.capture_mode,
             template_id: cmd.template_id.clone(),
             filter_id: cmd.filter_id,
@@ -120,7 +125,17 @@ impl SyncSessionUseCase {
                 .assets
                 .iter()
                 .find(|a| a.kind == AssetKind::CompositeSocialWebp)
-                .or_else(|| saved.assets.first());
+                .or_else(|| {
+                    saved
+                        .assets
+                        .iter()
+                        .find(|a| a.kind != AssetKind::VoiceNoteAudio)
+                });
+            let voice_note_url = saved
+                .assets
+                .iter()
+                .find(|a| a.kind == AssetKind::VoiceNoteAudio)
+                .map(|vn| self.media_storage.build_wall_thumbnail_url(&vn.secure_url));
 
             if let Some(asset) = primary_asset {
                 let aspect_ratio = if asset.height > 0 {
@@ -133,9 +148,11 @@ impl SyncSessionUseCase {
                     LiveWallEvent::SessionPublished {
                         session_id: saved.session.id,
                         short_code: saved.session.short_code.to_string(),
+                        guest_name: saved.session.guest_name.clone(),
                         thumb_url: self
                             .media_storage
                             .build_wall_thumbnail_url(&asset.secure_url),
+                        voice_note_url,
                         aspect_ratio,
                         guest_wish_text: saved.session.guest_wish_text.clone(),
                         signature_svg_path: saved

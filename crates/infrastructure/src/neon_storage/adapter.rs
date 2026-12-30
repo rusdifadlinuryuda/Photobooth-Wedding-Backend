@@ -184,6 +184,15 @@ impl MediaStoragePort for NeonObjectStorageAdapter {
         .unwrap_or_else(|_| secure_url.to_owned())
     }
 
+    async fn put_object(
+        &self,
+        object_key: &str,
+        bytes: Vec<u8>,
+        content_type: &str,
+    ) -> Result<String, DomainError> {
+        NeonObjectStorageAdapter::put_object(self, object_key, bytes, content_type).await
+    }
+
     async fn delete_asset(&self, public_id: &str, _resource_type: &str) -> Result<(), DomainError> {
         let now = OffsetDateTime::now_utc();
         let headers = signed_headers(&self.config, "DELETE", public_id, &[], now)?;

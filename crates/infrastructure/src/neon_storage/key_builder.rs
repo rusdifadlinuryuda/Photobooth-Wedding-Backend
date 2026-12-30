@@ -1,23 +1,34 @@
 use domain::entities::AssetKind;
-use domain::ports::SignUploadRequest;
+use domain::ports::{SignUploadRequest, build_guest_object_key};
+
+pub use domain::ports::{normalize_media_extension, slugify_guest_name};
 
 use super::config::NeonStorageConfig;
 
 pub fn extension_for_kind(kind: AssetKind) -> &'static str {
-    match kind {
-        AssetKind::CompositeSocialWebp => "webp",
-        AssetKind::CompositePrint300Dpi => "jpg",
-        AssetKind::BoomerangGif => "gif",
-        AssetKind::VideoGreeting => "mp4",
-    }
+    kind.default_extension()
+}
+
+/// Builds deterministic, guest-named folder & object key inside the Neon bucket.
+pub fn guest_object_key(
+    event_slug: &str,
+    short_code: &str,
+    guest_name: Option<&str>,
+    kind: AssetKind,
+    format_override: Option<&str>,
+) -> (String, String) {
+    build_guest_object_key(event_slug, short_code, guest_name, kind, format_override)
 }
 
 /// Builds deterministic, idempotent folder & object key inside the Neon bucket.
 pub fn object_key_for_upload(req: &SignUploadRequest) -> (String, String) {
-    let folder = format!("{}/sessions/{}", req.event_slug.trim(), req.short_code);
-    let ext = extension_for_kind(req.kind);
-    let key = format!("{folder}/{}.{ext}", req.kind.cloudinary_suffix());
-    (folder, key)
+    build_guest_object_key(
+        &req.event_slug,
+        req.short_code.as_str(),
+        req.guest_name.as_deref(),
+        req.kind,
+        None,
+    )
 }
 
 /// Extracts an object key from either a bare key or a Neon Object Storage path-style URL.

@@ -30,6 +30,7 @@ fn signed_upload_matches_cloudinary_sha256_contract() {
     let req = SignUploadRequest {
         event_slug: "rusdi-risa-2026".to_owned(),
         short_code: ShortCode::parse("RR-482A").unwrap(),
+        guest_name: None,
         kind: AssetKind::CompositeSocialWebp,
         timestamp: 1_767_008_535,
     };

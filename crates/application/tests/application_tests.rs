@@ -75,6 +75,7 @@ async fn sync_gallery_delivery_and_moderation_flow() {
             event_slug: "rusdi-risa-2026".to_owned(),
             kiosk_device_id: "kiosk-01".to_owned(),
             short_code: "RR-482A".to_owned(),
+            guest_name: Some("Budi Santoso".to_owned()),
             capture_mode: CaptureMode::Strip2x6,
             template_id: Some("rr-ivory-gold-strip-01".to_owned()),
             filter_id: "warm-ivory-film".to_owned(),
@@ -195,6 +196,7 @@ async fn sign_upload_enforces_size_limit_and_webhook_rejects_bad_sig() {
         .execute(SignUploadCommand {
             event_slug: "rusdi-risa-2026".to_owned(),
             short_code: "RR-482A".to_owned(),
+            guest_name: Some("Budi Santoso".to_owned()),
             kind: AssetKind::CompositeSocialWebp,
             byte_size: Some(300_000),
         })
@@ -204,6 +206,7 @@ async fn sign_upload_enforces_size_limit_and_webhook_rejects_bad_sig() {
     let too_big = sign_uc.execute(SignUploadCommand {
         event_slug: "rusdi-risa-2026".to_owned(),
         short_code: "RR-482A".to_owned(),
+        guest_name: None,
         kind: AssetKind::CompositeSocialWebp,
         byte_size: Some(20 * 1024 * 1024),
     });

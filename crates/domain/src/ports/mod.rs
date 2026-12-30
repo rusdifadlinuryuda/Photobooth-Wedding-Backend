@@ -14,7 +14,10 @@ pub use cache_port::CachePort;
 pub use event_bus_port::EventBusPort;
 pub use event_repository::EventRepository;
 pub use mailer_port::{EmailMessage, EmailReceipt, MailerPort};
-pub use media_storage::{MediaStoragePort, SignUploadRequest, SignedUploadParams};
+pub use media_storage::{
+    MediaStoragePort, SignUploadRequest, SignedUploadParams, build_guest_object_key,
+    normalize_media_extension, slugify_guest_name,
+};
 pub use notifier_port::{AlertSeverity, NotifierPort, OpsAlert};
 pub use outbox_repository::OutboxRepository;
 pub use session_repository::{SessionRepository, SessionWithAssets};

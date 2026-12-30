@@ -27,6 +27,7 @@ impl SignMediaUploadUseCase {
         self.media_storage.sign_upload(&SignUploadRequest {
             event_slug: cmd.event_slug,
             short_code,
+            guest_name: cmd.guest_name,
             kind: cmd.kind,
             timestamp: OffsetDateTime::now_utc().unix_timestamp(),
         })

@@ -13,10 +13,10 @@ pub const UPSERT_SESSION: &str = "\
         id, event_id, kiosk_device_id, short_code, access_token, capture_mode, \
         template_id, filter_id, status, moderation_status, allow_live_wall, \
         print_copies_requested, print_status, guest_wish_text, signature_svg_path, \
-        captured_at, synced_at, download_count \
+        captured_at, synced_at, download_count, guest_name \
     ) VALUES ( \
         $1, $2, $3, $4, $5, $6::capture_mode_enum, $7, $8, $9::session_status_enum, \
-        $10::moderation_status_enum, $11, $12, $13, $14, $15, $16, $17, $18 \
+        $10::moderation_status_enum, $11, $12, $13, $14, $15, $16, $17, $18, $19 \
     ) ON CONFLICT (id) DO UPDATE SET \
         kiosk_device_id = EXCLUDED.kiosk_device_id, \
         template_id = EXCLUDED.template_id, \
@@ -28,8 +28,9 @@ pub const UPSERT_SESSION: &str = "\
         print_status = EXCLUDED.print_status, \
         guest_wish_text = EXCLUDED.guest_wish_text, \
         signature_svg_path = EXCLUDED.signature_svg_path, \
+        guest_name = COALESCE(EXCLUDED.guest_name, photo_sessions.guest_name), \
         synced_at = EXCLUDED.synced_at \
-    RETURNING id, event_id, kiosk_device_id, short_code, access_token, \
+    RETURNING id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
               capture_mode::text AS capture_mode, template_id, filter_id, \
               status::text AS status, moderation_status::text AS moderation_status, \
               allow_live_wall, print_copies_requested, print_status, guest_wish_text, \
@@ -57,7 +58,7 @@ pub const UPSERT_ASSET: &str = "\
               uploaded_at";
 
 pub const SELECT_SESSION_BY_ID: &str = "\
-    SELECT id, event_id, kiosk_device_id, short_code, access_token, \
+    SELECT id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
            capture_mode::text AS capture_mode, template_id, filter_id, \
            status::text AS status, moderation_status::text AS moderation_status, \
            allow_live_wall, print_copies_requested, print_status, guest_wish_text, \
@@ -65,7 +66,7 @@ pub const SELECT_SESSION_BY_ID: &str = "\
     FROM photo_sessions WHERE id = $1";
 
 pub const SELECT_SESSION_BY_SHORT_CODE: &str = "\
-    SELECT id, event_id, kiosk_device_id, short_code, access_token, \
+    SELECT id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
            capture_mode::text AS capture_mode, template_id, filter_id, \
            status::text AS status, moderation_status::text AS moderation_status, \
            allow_live_wall, print_copies_requested, print_status, guest_wish_text, \
@@ -73,7 +74,7 @@ pub const SELECT_SESSION_BY_SHORT_CODE: &str = "\
     FROM photo_sessions WHERE short_code = $1";
 
 pub const SELECT_LIVE_WALL_SNAPSHOT: &str = "\
-    SELECT id, event_id, kiosk_device_id, short_code, access_token, \
+    SELECT id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
            capture_mode::text AS capture_mode, template_id, filter_id, \
            status::text AS status, moderation_status::text AS moderation_status, \
            allow_live_wall, print_copies_requested, print_status, guest_wish_text, \
@@ -84,7 +85,7 @@ pub const SELECT_LIVE_WALL_SNAPSHOT: &str = "\
     ORDER BY captured_at DESC LIMIT $2";
 
 pub const SELECT_EXPORT_MANIFEST: &str = "\
-    SELECT id, event_id, kiosk_device_id, short_code, access_token, \
+    SELECT id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
            capture_mode::text AS capture_mode, template_id, filter_id, \
            status::text AS status, moderation_status::text AS moderation_status, \
            allow_live_wall, print_copies_requested, print_status, guest_wish_text, \
@@ -94,7 +95,7 @@ pub const SELECT_EXPORT_MANIFEST: &str = "\
 pub const UPDATE_SESSION_MODERATION: &str = "\
     UPDATE photo_sessions SET moderation_status = $2::moderation_status_enum \
     WHERE id = $1 \
-    RETURNING id, event_id, kiosk_device_id, short_code, access_token, \
+    RETURNING id, event_id, kiosk_device_id, short_code, access_token, guest_name, \
               capture_mode::text AS capture_mode, template_id, filter_id, \
               status::text AS status, moderation_status::text AS moderation_status, \
               allow_live_wall, print_copies_requested, print_status, guest_wish_text, \

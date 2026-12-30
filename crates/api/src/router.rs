@@ -16,14 +16,18 @@ use tower_http::trace::TraceLayer;
 use uuid::Uuid;
 
 use crate::handlers::{
-    admin, gallery_api, gallery_ssr, health, kiosk_sync, live_wall, media, templates,
+    admin, gallery_api, gallery_ssr, guest_upload, health, kiosk_sync, live_wall, media, templates,
 };
 use crate::openapi::openapi_router;
-use crate::rate_limit::{admin_pin_rate_limit_layer, guest_email_rate_limit_layer};
+use crate::rate_limit::{
+    admin_pin_rate_limit_layer, guest_email_rate_limit_layer, guest_upload_rate_limit_layer,
+};
 use crate::state::AppState;
 
 const MAX_REQUEST_BODY_BYTES: usize = 2 * 1024 * 1024;
+const MAX_GUEST_UPLOAD_BYTES: usize = 15 * 1024 * 1024;
 const REQUEST_TIMEOUT_SECS: u64 = 30;
+const GUEST_UPLOAD_TIMEOUT_SECS: u64 = 60;
 
 #[derive(Clone, Copy)]
 struct UuidV7RequestId;
@@ -81,6 +85,36 @@ pub fn build_router(state: AppState) -> Router {
         }
     };
 
+    let guest_upload_route = {
+        let route = Router::new()
+            .route(
+                "/v1/guest/media/upload",
+                post(guest_upload::upload_guest_media),
+            )
+            .layer(TimeoutLayer::with_status_code(
+                StatusCode::REQUEST_TIMEOUT,
+                Duration::from_secs(GUEST_UPLOAD_TIMEOUT_SECS),
+            ))
+            .layer(DefaultBodyLimit::max(MAX_GUEST_UPLOAD_BYTES));
+        if state.config.enable_rate_limits {
+            route.layer(guest_upload_rate_limit_layer())
+        } else {
+            route
+        }
+    };
+
+    let guest_sync_route = {
+        let route = Router::new().route(
+            "/v1/guest/sessions/sync",
+            post(guest_upload::sync_guest_session),
+        );
+        if state.config.enable_rate_limits {
+            route.layer(guest_upload_rate_limit_layer())
+        } else {
+            route
+        }
+    };
+
     let rest_routes = Router::new()
         .route("/healthz", get(health::healthz))
         .route("/readyz", get(health::readyz))
@@ -117,6 +151,7 @@ pub fn build_router(state: AppState) -> Router {
         )
         .merge(pin_route)
         .merge(email_route)
+        .merge(guest_sync_route)
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             Duration::from_secs(REQUEST_TIMEOUT_SECS),
@@ -134,7 +169,10 @@ pub fn build_router(state: AppState) -> Router {
             get(live_wall::live_wall_ws),
         );
 
-    let mut router = Router::new().merge(rest_routes).merge(realtime_routes);
+    let mut router = Router::new()
+        .merge(rest_routes)
+        .merge(guest_upload_route)
+        .merge(realtime_routes);
     if state.config.enable_docs {
         router = router.merge(openapi_router());
     }

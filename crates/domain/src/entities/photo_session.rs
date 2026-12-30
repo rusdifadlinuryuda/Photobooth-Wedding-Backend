@@ -52,6 +52,7 @@ pub struct PhotoSession {
     pub short_code: ShortCode,
     #[serde(skip_serializing)]
     pub access_token: AccessToken,
+    pub guest_name: Option<String>,
     pub capture_mode: CaptureMode,
     pub template_id: Option<String>,
     pub filter_id: String,

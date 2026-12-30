@@ -7,6 +7,8 @@ fn guest_gallery_renders_under_8kb_and_auto_escapes_xss() {
         couple_names: "Rusdi & Risa".to_owned(),
         hashtag: "#RusdiRisaForever".to_owned(),
         short_code: "RR-482A".to_owned(),
+        guest_name: Some("Budi Santoso".to_owned()),
+        voice_note_url: Some("https://storage.test.neon.tech/uploads/vn.webm".to_owned()),
         primary_image_url:
             "https://res.cloudinary.com/demo/image/upload/v1/rusdi-risa-2026/sessions/RR-482A/social.webp"
                 .to_owned(),
@@ -28,6 +30,9 @@ fn guest_gallery_renders_under_8kb_and_auto_escapes_xss() {
     assert!(html.contains("fl_attachment:Rusdi-Risa-RR-482A"));
     assert!(html.contains("https://wa.me/?text="));
     assert!(html.contains("M 12 40 Q 25 18 44 36"));
+    assert!(html.contains("Budi Santoso"));
+    assert!(html.contains("<audio controls"));
+    assert!(html.contains("https://storage.test.neon.tech/uploads/vn.webm"));
     assert!(!html.contains("<script>alert(1)</script>"));
     assert!(
         html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")

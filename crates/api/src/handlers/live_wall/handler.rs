@@ -28,7 +28,9 @@ use crate::state::AppState;
 pub struct LiveWallSnapshotItem {
     pub session_id: Uuid,
     pub short_code: String,
+    pub guest_name: Option<String>,
     pub thumb_url: String,
+    pub voice_note_url: Option<String>,
     pub aspect_ratio: f32,
     pub guest_wish_text: Option<String>,
     pub signature_svg_path: Option<String>,
@@ -75,7 +77,12 @@ pub async fn live_wall_snapshot(
                 .assets
                 .iter()
                 .find(|a| a.kind == AssetKind::CompositeSocialWebp)
-                .or_else(|| r.assets.first())?;
+                .or_else(|| r.assets.iter().find(|a| a.kind != AssetKind::VoiceNoteAudio))?;
+            let voice_note_url = r
+                .assets
+                .iter()
+                .find(|a| a.kind == AssetKind::VoiceNoteAudio)
+                .map(|vn| state.media_storage.build_wall_thumbnail_url(&vn.secure_url));
             let aspect_ratio = if asset.height > 0 {
                 asset.width as f32 / asset.height as f32
             } else {
@@ -84,9 +91,11 @@ pub async fn live_wall_snapshot(
             Some(LiveWallSnapshotItem {
                 session_id: r.session.id,
                 short_code: r.session.short_code.to_string(),
+                guest_name: r.session.guest_name,
                 thumb_url: state
                     .media_storage
                     .build_wall_thumbnail_url(&asset.secure_url),
+                voice_note_url,
                 aspect_ratio,
                 guest_wish_text: r.session.guest_wish_text,
                 signature_svg_path: r.session.signature_svg_path.map(|p| p.as_str().to_owned()),

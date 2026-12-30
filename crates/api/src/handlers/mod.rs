@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod gallery_api;
 pub mod gallery_ssr;
+pub mod guest_upload;
 pub mod health;
 pub mod kiosk_sync;
 pub mod live_wall;

@@ -338,6 +338,15 @@ impl MediaStoragePort for TestMediaStorage {
         secure_url.replace("/upload/", "/upload/fl_attachment:Rusdi-Risa-RR-482A/")
     }
 
+    async fn put_object(
+        &self,
+        object_key: &str,
+        _bytes: Vec<u8>,
+        _content_type: &str,
+    ) -> Result<String, DomainError> {
+        Ok(format!("https://storage.test.neon.tech/uploads/{object_key}"))
+    }
+
     async fn delete_asset(
         &self,
         _public_id: &str,

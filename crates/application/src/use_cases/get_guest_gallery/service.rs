@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
-use domain::entities::{ModerationStatus, SessionStatus};
+use domain::entities::{AssetKind, ModerationStatus, SessionStatus};
 use domain::errors::DomainError;
 use domain::ports::{
     CachePort, EventRepository, MediaStoragePort, SessionRepository, TemplateRepository,
+    slugify_guest_name,
 };
 use domain::value_objects::{AccessToken, ShortCode};
 use subtle::ConstantTimeEq;
@@ -90,11 +91,25 @@ impl GetGuestGalleryUseCase {
             url_encode_simple(&public_share_url)
         );
 
+        let guest_slug = record
+            .session
+            .guest_name
+            .as_deref()
+            .map(slugify_guest_name)
+            .unwrap_or_default();
+
         let assets: Vec<GuestAssetLink> = record
             .assets
             .into_iter()
             .map(|a| {
-                let filename = format!("Rusdi-Risa-{}.{}", record.session.short_code, a.format);
+                let filename = if !guest_slug.is_empty() {
+                    format!(
+                        "Rusdi-Risa-{guest_slug}-{}.{}",
+                        record.session.short_code, a.format
+                    )
+                } else {
+                    format!("Rusdi-Risa-{}.{}", record.session.short_code, a.format)
+                };
                 GuestAssetLink {
                     wall_thumb_url: self.media_storage.build_wall_thumbnail_url(&a.secure_url),
                     download_url: self
@@ -110,9 +125,16 @@ impl GetGuestGalleryUseCase {
             })
             .collect();
 
+        let voice_note_url = assets
+            .iter()
+            .find(|a| a.kind == AssetKind::VoiceNoteAudio)
+            .map(|a| a.wall_thumb_url.clone());
+
         let view = GuestGalleryView {
             session_id: record.session.id,
             short_code: record.session.short_code.to_string(),
+            guest_name: record.session.guest_name,
+            voice_note_url,
             couple_names,
             hashtag,
             capture_mode: record.session.capture_mode,
